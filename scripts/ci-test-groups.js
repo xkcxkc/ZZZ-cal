@@ -54,6 +54,7 @@ export const CI_TEST_GROUPS = Object.freeze({
         "test:pyrois-damage",
         "test:sigrid-damage",
         "test:severian-damage",
+        "test:sunbringer-damage",
         "test:pr81-characters",
     ],
     optimizer: [

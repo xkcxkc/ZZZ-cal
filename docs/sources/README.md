@@ -38,5 +38,10 @@
 | `severian-nanoka-3.4.3+20291004.json` | 赛维里安·洛威尔 | Nanoka 角色 1631 | `3.4.3+20291004` | 2026-11-18 | 无 | [severian_lowell](../characters/severian_lowell.md) |
 | `severian-official-1794906819.json` | 赛维里安·洛威尔 | 官方百科词条 2217 | 修订 `1794906819` | 2026-11-18 | 无（原始响应） | [severian_lowell](../characters/severian_lowell.md) |
 | `severian-official-weapon-1794632419.json` | 禁罪囚笼（赛维里安专武） | 官方百科词条 2305 | 修订 `1794632419` | 2026-11-18 | 无（原始响应） | [severian_lowell](../characters/severian_lowell.md) |
+| `sunbringer-nanoka-3.4.json` | 挽昼 | Nanoka 角色 1601 | `3.4` | 2026-12-05 | `source` 字段 | [sunbringer](../characters/sunbringer.md) |
+| `sunbringer-official-1796356910.json` | 挽昼 | 官方百科词条 2290 | 修订 `1796356910` | 2026-12-06 | 无（原始响应） | [sunbringer](../characters/sunbringer.md) |
+| `sunbringer-official-weapon-1796278380.json` | 蜃炎梦火（挽昼专武） | 官方百科词条 2330 | 修订 `1796278380` | 2026-12-06 | 无（原始响应） | [sunbringer](../characters/sunbringer.md) |
+| `robin-official-1796477556.json` | 知更鸟（3.4 配套队友） | 官方百科词条 2293 | 修订 `1796477556` | 2026-12-06 | 无（原始响应） | [sunbringer](../characters/sunbringer.md) |
+| `robin-official-weapon-1796178526.json` | 星韵流彩（知更鸟专武） | 官方百科词条 2333 | 修订 `1796178526` | 2026-12-06 | 无（原始响应） | [sunbringer](../characters/sunbringer.md) |
 
 其余角色（简、佩洛伊斯等）没有保存快照；它们的来源见各自角色文档。

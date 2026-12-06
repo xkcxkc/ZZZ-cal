@@ -128,7 +128,8 @@ Node 服务提供 `/api/catalog` 和投影后的 `/api/meta`；Pages 构建器�
 | --- | --- |
 | 直伤 | [计算核心](../core/calculator-core.js)应用人工维护的基础和标准因子；攻击类型 `pierce` 元数据不会选择命破 |
 | 命破 | 专用的贯穿力基础语义，不是改名的普通攻击力伤害 |
-| 锋御 | `armorer` / `kind: sharp` 选择防御力基础和最多两次暴击判定；公式由 [sharpDamage.js](../core/sharpDamage.js) 负责。普通暴击率以角色的上限喂给锋御；普通直伤/命破的暴击概率上限为 100%。详见[克拉蕾](characters/claret.md) |
+| 锋御 | `armorer` / `kind: sharp` 选择防御力基础和最多两次暴击判定；公式由 [sharpDamage.js](../core/sharpDamage.js) 负责。普通暴击率以角色的上限喂给锋御；普通直伤/命破的暴击概率上限为 100%。详见[克拉蕾](characters/claret.md)。显示属性 `genesis_flare`（燎源）按 `fire` 结算 |
+| 烬痕 / 烬灭 | 带 `emberProfile` 的角色在核心被动启用时按事件真实顺序累计特定招式与毁伤的【烬痕】并在引爆招式命中时生成合成事件 `emberDetonation`（6 影可附带 `emberC6Echo`）直接扣除等量生命值，由 [emberSettlement.js](../core/emberSettlement.js) 计算并将等价系数透传给优化器内核；未被引爆的尾部余烬计入 `unpaidDamage`、不计入总伤。详见[挽昼](characters/sunbringer.md) |
 | 属性异常 | 属性、异常基础、触发次数和匹配的异常效果 |
 | 紊乱 | 原非风异常和剩余时间模型，不继承全部属性异常的增伤/暴击区 |
 | 异放 | [anomalyRelease.js](../core/anomalyRelease.js) 解析来源/触发者归属和带单位的表达式，且不重复计入效果 |

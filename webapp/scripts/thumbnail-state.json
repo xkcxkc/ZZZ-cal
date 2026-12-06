@@ -133,6 +133,10 @@
       "sourceHash": "b76b8b5a842e97aacb3cc166747ca4aa3364f2e0be324a3c76dc2e7a6bcefaa4",
       "thumbnailUrl": "/assets/thumbs/agents/rina.754faac5bd30fc09.webp"
     },
+    "/assets/agents/robin.png": {
+      "sourceHash": "3e8907da1d8945971f5a335c1ed260d79d96ee4fb63f2cccbe10c0a2b562c78a",
+      "thumbnailUrl": "/assets/thumbs/agents/robin.c3e74b6d218cd006.webp"
+    },
     "/assets/agents/roxy.png": {
       "sourceHash": "afd08bf2b325a41c3a1b3a22c7c99246e8ffd5207dd5337854bee2cabc446a5e",
       "thumbnailUrl": "/assets/thumbs/agents/roxy.52cd052f5a3d92c1.webp"
@@ -156,6 +160,10 @@
     "/assets/agents/soukaku.png": {
       "sourceHash": "da97c1b4657aa777fc1b5022413f6fc0e975d66a2502c7bb75b9ebf8fef37d40",
       "thumbnailUrl": "/assets/thumbs/agents/soukaku.37fbb3c0c6d4d756.webp"
+    },
+    "/assets/agents/sunbringer.png": {
+      "sourceHash": "de8ff37703995c4fd4bef243dd55be393cadd525cb562bd0caaa4479a196c63f",
+      "thumbnailUrl": "/assets/thumbs/agents/sunbringer.7b1aa184a108e113.webp"
     },
     "/assets/agents/trigger.png": {
       "sourceHash": "faab0d083a325d7e0b83cb2b84dcd49447defb6fa7d6a4ddb922e096e51b786e",
@@ -544,6 +552,14 @@
     "/assets/w-engines/zzz_wiki_2305.webp": {
       "sourceHash": "73f100e1d04607557556177829c321919f65c8cffb83567c5d4c9ead2e7211a5",
       "thumbnailUrl": "/assets/thumbs/w-engines/zzz_wiki_2305.132c2f7131df3557.webp"
+    },
+    "/assets/w-engines/zzz_wiki_2330.png": {
+      "sourceHash": "6c6c1c1b03fc53058367ffea0961c08871939b4cee59712e580fff7ab18e3970",
+      "thumbnailUrl": "/assets/thumbs/w-engines/zzz_wiki_2330.763d38ac926b650d.webp"
+    },
+    "/assets/w-engines/zzz_wiki_2333.png": {
+      "sourceHash": "98fd62c8a50a8d5a8f604661737920fc97cc7d28a84dec2eb708b046d7f7b94d",
+      "thumbnailUrl": "/assets/thumbs/w-engines/zzz_wiki_2333.cc38bef8d4d8ff2a.webp"
     },
     "/assets/w-engines/zzz_wiki_263.png": {
       "sourceHash": "c88e6efab4285b0f873eb35100476ac6496bff47d785ca395a1090af18343dbc",

@@ -6,6 +6,7 @@ import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { AgentMaintenanceHistory, agentRevision } from "../backend/agentMaintenance.js"
+import { resolveEmberProfile } from "../core/emberSettlement.js"
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const root = await fs.mkdtemp(path.join(os.tmpdir(), "zzz-agent-maintenance-api-"))
@@ -160,9 +161,19 @@ try {
     const jane = (await read()).agents.agents.find(item => item.id === "jane_doe")
     const editedJane = structuredClone(jane)
     editedJane.coreSkill.corePassiveScaling.levels[0].assaultCritRatePerAnomalyProficiencyPct = 0.09
+    const emberProfile = resolveEmberProfile({ emberProfile: {
+        id: "maintenance-ember",
+        coreDepositMoveIds: ["test_move"],
+        detonationMoveIds: ["test_finish"],
+    } })
+    editedJane.emberProfile = { ...emberProfile, id: " maintenance-ember ", coreDepositMoveIds: [" test_move "] }
     const janeSaved = await write(editedJane, match(jane))
     assert.equal(janeSaved.status, 200, JSON.stringify(janeSaved.body))
     const janeReread = (await read()).agents.agents.find(item => item.id === "jane_doe")
+    assert.deepEqual(janeReread.emberProfile, emberProfile)
+    const invalidProfile = await write({ ...janeReread, emberProfile: null }, match(janeReread))
+    assert.ok(invalidProfile.status >= 400)
+    assert.deepEqual((await read()).agents.agents.find(item => item.id === "jane_doe").emberProfile, emberProfile)
     const dynamicRule = janeReread.combatBuffs.corePassive.effects.find(rule => rule.formula?.parameterSources)
     assert.equal(dynamicRule.stat, "anomalyCritRate")
     assert.equal(dynamicRule.formula.parameters.rate, 0.09)

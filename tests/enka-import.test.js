@@ -28,7 +28,7 @@ import { mapShowcaseToCatalog } from "../core/enka-import/entity-mapping.js"
 import { cinemaSkillBonus, parseEnkaShowcase } from "../core/enka-import/parse-enka.js"
 
 const mapping = JSON.parse(await readFile(new URL("../data/enka_zzz_mapping.json", import.meta.url), "utf8"))
-assert.equal(mapping.source.commit, "9780bb7dc728cf1862de8e080e9d56e60a7c496b")
+assert.equal(mapping.source.commit, "9d65ef057a72afdc2f66f93fc793af5faf21e23f")
 const mappedEquipmentEntry = Object.entries(mapping.driveDiscEquipment)
   .find(([, entry]) => entry.rarity === "S" && entry.levelScale === 0.2)
 const [knownEquipmentId, knownEquipment] = mappedEquipmentEntry
@@ -150,6 +150,25 @@ assert.deepEqual(mapping.wEngines["13021"], { id: "zzz_wiki_2189", name: "血髓
 assert.deepEqual(mapping.wEngines["14164"], { id: "zzz_wiki_2259", name: "涅槃初翎" })
 assert.deepEqual(mapping.agents["1631"], { id: "severian_lowell", name: "赛维里安·洛威尔" })
 assert.deepEqual(mapping.wEngines["14163"], { id: "zzz_wiki_2305", name: "禁罪囚笼" })
+assert.deepEqual(mapping.agents["1601"], { id: "sunbringer", name: "挽昼" })
+assert.deepEqual(mapping.wEngines["14160"], { id: "zzz_wiki_2330", name: "蜃炎梦火" })
+assert.deepEqual(mapping.wEngines["14166"], { id: "zzz_wiki_2333", name: "星韵流彩" })
+const sunbringerParsed = parseEnkaShowcase({ PlayerInfo: { ShowcaseDetail: {
+  AvatarList: [
+    makeAvatar(1601, { Weapon: { Id: 14160, Level: 60, UpgradeLevel: 1 } }),
+    makeAvatar(1661, { Weapon: { Id: 14166, Level: 60, UpgradeLevel: 1 } }),
+  ],
+} } })
+const sunbringerShowcase = mapShowcaseToCatalog(sunbringerParsed, {
+  agents: [{ id: "sunbringer", name: { zhCN: "挽昼" } }],
+  wEngines: [
+    { id: "zzz_wiki_2330", name: { zhCN: "蜃炎梦火" } },
+    { id: "zzz_wiki_2333", name: { zhCN: "星韵流彩" } },
+  ],
+  teammateCombatBuffGroups: [{ id: "robin", name: { zhCN: "知更鸟" } }],
+}, mapping)
+assert.equal(sunbringerShowcase.mappedAgents.some(item => item.agentId === "sunbringer" && item.wEngine.id === "zzz_wiki_2330"), true)
+assert.equal(sunbringerShowcase.mappedAgents.some(item => item.agentId === "robin" && item.teammateOnly && item.wEngine.id === "zzz_wiki_2333"), true)
 const severianParsed = parseEnkaShowcase({ PlayerInfo: { ShowcaseDetail: {
   AvatarList: [makeAvatar(1631, { Weapon: { Id: 14163, Level: 60, UpgradeLevel: 1 } })],
 } } })

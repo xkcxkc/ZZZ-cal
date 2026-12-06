@@ -30,7 +30,15 @@ describe("format helpers", () => {
     expect(specialtyLabel("anomaly")).toBe("异常")
     expect(attributeLabel("physical")).toBe("物理属性")
     expect(attributeLabel("honed_edge")).toBe("凛刃")
+    expect(attributeLabel("genesis_flare")).toBe("燎源")
     expect(rarityLabelText("S")).toBe("S级")
+  })
+
+  it("uses full labels for synthetic Ember settlements", () => {
+    expect(damageEventTitle({ kind: "emberDetonation", synthetic: true, label: "烬灭结算（执旌·聚锋）" }))
+      .toBe("烬灭结算（执旌·聚锋）")
+    expect(damageEventTitle({ kind: "emberC6Echo", synthetic: true }))
+      .toBe("六影追加烬灭")
   })
 
   it("keeps unknown enum values visible as their raw ids", () => {

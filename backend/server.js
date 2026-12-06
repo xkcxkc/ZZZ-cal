@@ -47,6 +47,7 @@ import {
     repairDynamicValueSourceFallbacks,
     SYSTEM_MANAGED_SKILL_GROUP_COUNTS,
 } from "../core/maintenanceValidation.js"
+import { EMBER_ID_LIST_FIELDS, EMBER_RATIO_DEFAULTS, isEmberProfileObject } from "../core/emberSettlement.js"
 import {
     defaultCalculationVariantName,
     isDefaultCalculationCinemaLevel,
@@ -1602,6 +1603,19 @@ function cleanAgent(item = {}, options = {}) {
         next.level60 = { ...(next.level60 ?? {}), lacerationDmg: Number(next.level60?.lacerationDmg ?? sharpProfile.baseLacerationDmgPct) }
     } else {
         delete next.sharpProfile
+    }
+    if (isEmberProfileObject(item.emberProfile)) {
+        const profile = item.emberProfile
+        next.emberProfile = {
+            id: typeof profile.id === "string" ? profile.id.trim() : profile.id,
+            ...Object.fromEntries(Object.keys(EMBER_RATIO_DEFAULTS).map(key => [key, profile[key]])),
+            ...Object.fromEntries(EMBER_ID_LIST_FIELDS.map(key => [
+                key,
+                Array.isArray(profile[key])
+                    ? profile[key].map(id => typeof id === "string" ? id.trim() : id)
+                    : profile[key],
+            ])),
+        }
     }
     const importantSubStats = [...new Set((Array.isArray(item.importantSubStats) ? item.importantSubStats : [])
         .map(stat => String(stat ?? "").trim())

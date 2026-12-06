@@ -1970,6 +1970,15 @@ describe("build store", () => {
     expect(inputFromCatalogFallback.damage.events.map((event: any) => event.kind)).toEqual(["direct", "direct", "direct"])
     expect(inputFromCatalogFallback.damage.events.map((event: any) => event.count)).toEqual([1, 6, 2])
     expect(inputFromCatalogFallback.damage.events.map((event: any) => event.stunned)).toEqual([true, false, true])
+
+    const emberMeta = { ...meta, agents: [{ ...agent, emberProfile: { id: "ember" } }] }
+    const emberInput = store.buildInput({}, emberMeta, [])
+    expect(emberInput.damage.selectedEventId).toBe("loop-ref")
+    expect(emberInput.damage.events.map((event: any) => [event.id, event.kind, event.count])).toEqual([
+      ["intro", "direct", 1],
+      ["loop-ref", "skillGroup", 3],
+      ["ult-ref", "skillGroup", 2],
+    ])
   })
 
   it("ignores stale saved events when admin default mode uses role skill groups", () => {

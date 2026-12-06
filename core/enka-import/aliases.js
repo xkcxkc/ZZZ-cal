@@ -17,6 +17,7 @@ export const AGENT_ID_OVERRIDES = Object.freeze({
   "1041": "soldier_11",
   "1591": "sigrid",
   "1631": "severian_lowell",
+  "1601": "sunbringer",
 })
 
 export const WENGINE_ID_OVERRIDES = Object.freeze({
@@ -26,6 +27,8 @@ export const WENGINE_ID_OVERRIDES = Object.freeze({
   "13115": "zzz_wiki_486",
   "14109": "hailfall_star_palace",
   "14143": "cloudcleave_radiance",
+  "14160": "zzz_wiki_2330",
+  "14166": "zzz_wiki_2333",
 })
 
 export const DRIVE_DISC_SET_NAME_ALIASES = Object.freeze({

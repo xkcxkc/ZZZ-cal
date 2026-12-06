@@ -9865,6 +9865,260 @@
       "legacyIds": [
         "zzz_wiki_14163"
       ]
+    },
+    {
+      "id": "zzz_wiki_2330",
+      "name": {
+        "zhCN": "蜃炎梦火"
+      },
+      "rarity": "S",
+      "specialty": "armorer",
+      "relatedAgentId": "sunbringer",
+      "images": {
+        "icon": "/assets/w-engines/zzz_wiki_2330.png",
+        "source": "https://baike.mihoyo.com/zzz/wiki/content/2330/detail?mhy_presentation_style=fullscreen"
+      },
+      "level60": {
+        "defBase": 446,
+        "advancedStat": {
+          "stat": "defPct",
+          "value": 48,
+          "mode": "pct",
+          "target": {
+            "kind": "default"
+          }
+        }
+      },
+      "modification": {
+        "minLevel": 1,
+        "maxLevel": 5,
+        "defaultLevel": 1
+      },
+      "effect": {
+        "name": {
+          "zhCN": "灼息"
+        },
+        "description": {
+          "zhCN": "暴击率提升20%/22%/24%/26%/28%；装备者发动[强化特殊技]或进入接战状态时，自身造成的火属性伤害提升20%/23%/26%/29%/32%，火属性锐化伤害提升10%/11.5%/13%/14.5%/16%，持续25秒，重复触发时刷新持续时间。"
+        },
+        "requirement": {
+          "specialty": "armorer"
+        },
+        "selfBuff": {
+          "scope": "inCombat",
+          "condition": null,
+          "effects": [
+            {
+              "id": "mirage-fire-crit-rate",
+              "type": "fixed",
+              "stat": "critRate",
+              "value": 20,
+              "modificationValues": {
+                "value": [
+                  20,
+                  22,
+                  24,
+                  26,
+                  28
+                ]
+              },
+              "mode": "flat",
+              "target": {
+                "kind": "default"
+              },
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            },
+            {
+              "id": "mirage-fire-fire-dmg",
+              "type": "fixed",
+              "stat": "fireDmg",
+              "value": 20,
+              "modificationValues": {
+                "value": [
+                  20,
+                  23,
+                  26,
+                  29,
+                  32
+                ]
+              },
+              "mode": "flat",
+              "target": {
+                "kind": "default"
+              },
+              "durationSeconds": 25,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            },
+            {
+              "id": "mirage-fire-fire-sharp-dmg",
+              "type": "fixed",
+              "stat": "fireSharpDmg",
+              "value": 10,
+              "modificationValues": {
+                "value": [
+                  10,
+                  11.5,
+                  13,
+                  14.5,
+                  16
+                ]
+              },
+              "mode": "flat",
+              "target": {
+                "kind": "default"
+              },
+              "durationSeconds": 25,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        "teamBuff": null
+      },
+      "sources": [
+        "https://baike.mihoyo.com/zzz/wiki/content/2330/detail?mhy_presentation_style=fullscreen",
+        "https://static.nanoka.cc/zzz/3.4/zh/weapon/14160.json"
+      ],
+      "verification": {
+        "officialEntryPageId": 2330,
+        "officialEntryVersion": "1796278380",
+        "level60Stats": "Level 60 Base DEF 446; advanced defPct 48%.",
+        "effectText": "Verified against Wiki 2330 and Nanoka 14160 R1-R5.",
+        "effectBuff": "modeled-in-combat-self-buff"
+      },
+      "hidden": false
+    },
+    {
+      "id": "zzz_wiki_2333",
+      "name": {
+        "zhCN": "星韵流彩"
+      },
+      "rarity": "S",
+      "specialty": "defense",
+      "images": {
+        "icon": "/assets/w-engines/zzz_wiki_2333.png",
+        "source": "https://baike.mihoyo.com/zzz/wiki/content/2333/detail?mhy_presentation_style=fullscreen"
+      },
+      "level60": {
+        "atkBase": 713,
+        "advancedStat": {
+          "stat": "hpPct",
+          "value": 30,
+          "mode": "pct",
+          "target": {
+            "kind": "default"
+          }
+        }
+      },
+      "modification": {
+        "minLevel": 1,
+        "maxLevel": 5,
+        "defaultLevel": 1
+      },
+      "effect": {
+        "name": {
+          "zhCN": "华章夜曲"
+        },
+        "description": {
+          "zhCN": "装备者施加的护盾值提升15%/17.3%/19.5%/21.8%/24%；施加护盾时使全队角色锐暴伤害提升15%/17.3%/19.5%/21.8%/24%，持续20秒，重复触发延长持续时间，最高不超过30秒，该效果全队唯一；装备者发动[追加攻击]时，使全队角色伤害提升8.5%/9.8%/11%/12.3%/13.6%，持续20秒，最多可叠加2层，重复触发刷新持续时间，该效果全队唯一。"
+        },
+        "requirement": {
+          "specialty": "defense"
+        },
+        "selfBuff": null,
+        "teamBuff": {
+          "scope": "inCombat",
+          "condition": "防护队友施加护盾与追加攻击时触发（全队唯一）",
+          "durationSeconds": 20,
+          "effects": [
+            {
+              "id": "starlight-aria-team-laceration",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "lacerationDmg",
+              "mode": "flat",
+              "value": 15,
+              "modificationValues": {
+                "value": [
+                  15,
+                  17.3,
+                  19.5,
+                  21.8,
+                  24
+                ]
+              },
+              "exclusiveGroup": "starlight-aria-shield-laceration",
+              "durationSeconds": 20,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            },
+            {
+              "id": "starlight-aria-team-dmg",
+              "type": "stacked",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "dmgBonus",
+              "mode": "flat",
+              "valuePerStack": 8.5,
+              "maxStacks": 2,
+              "defaultStacks": 2,
+              "modificationValues": {
+                "valuePerStack": [
+                  8.5,
+                  9.8,
+                  11,
+                  12.3,
+                  13.6
+                ]
+              },
+              "exclusiveGroup": "starlight-aria-followup-dmg",
+              "durationSeconds": 20,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": [],
+          "appliesToOutOfCombatPanel": false
+        }
+      },
+      "sources": [
+        "https://baike.mihoyo.com/zzz/wiki/content/2333/detail?mhy_presentation_style=fullscreen",
+        "https://static.nanoka.cc/zzz/3.4/zh/weapon/14166.json"
+      ],
+      "verification": {
+        "officialEntryPageId": 2333,
+        "officialEntryVersion": "1796178526",
+        "level60Stats": "Level 60 Base ATK 713; advanced hpPct 30%.",
+        "effectText": "Client/Enka name 星韵流彩 (Wiki 2333 title 星韵流转); R1-R5 values verified.",
+        "effectBuff": "modeled-team-buff-only-shield-value-descriptive"
+      },
+      "hidden": false
     }
   ]
 }

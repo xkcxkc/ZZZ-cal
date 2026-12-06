@@ -15389,6 +15389,819 @@
         "acquiredAt": "2026-11-22",
         "officialEntrySha256": "d125516bcd95e2d70045ce8432b03b33acd3ffd08ac7924846016a7c5f9e623c"
       }
+    },
+    {
+      "id": "sunbringer",
+      "name": {
+        "zhCN": "挽昼"
+      },
+      "rarity": "S",
+      "attribute": "genesis_flare",
+      "damageElement": "fire",
+      "specialty": "armorer",
+      "attackTypes": [
+        "slash"
+      ],
+      "faction": "罗斯凯利法",
+      "images": {
+        "portrait": "/assets/agents/sunbringer.png",
+        "source": "https://baike.mihoyo.com/zzz/wiki/content/2290/detail?mhy_presentation_style=fullscreen"
+      },
+      "level60": {
+        "hpBase": 5736,
+        "atkBase": 626,
+        "defBase": 441,
+        "critRate": 5,
+        "critDmg": 50,
+        "lacerationDmg": 150,
+        "impact": 93,
+        "anomalyProficiency": 77,
+        "anomalyMastery": 78,
+        "energyRegen": 100,
+        "penRatio": 0
+      },
+      "sharpProfile": {
+        "id": "armorer",
+        "basisStat": "def",
+        "baseLacerationDmgPct": 150,
+        "critRateCapPct": 200,
+        "initialCritDmgToCritRateRatio": 0.35
+      },
+      "emberProfile": {
+        "id": "sunbringer_ember",
+        "coreDepositRatio": 0.6,
+        "maimDepositRatio": 0.4,
+        "c2OtherSharpDepositRatio": 0.3,
+        "c2DepositBonus": 0.35,
+        "c4NextFinisherDepositBonus": 0.65,
+        "c6UltimateEchoRatio": 0.8,
+        "coreDepositMoveIds": [
+          "basic_banner_gather_edge",
+          "special_ex_incinerate_endless_night",
+          "special_ex_lantern_eternal_torch",
+          "ultimate_onward_together",
+          "ultimate_reshape_all_things"
+        ],
+        "maimRowIds": [
+          "maim_damage"
+        ],
+        "detonationMoveIds": [
+          "special_ex_lantern_eternal_torch",
+          "ultimate_reshape_all_things"
+        ],
+        "c4ArmMoveIds": [
+          "basic_banner_gather_edge"
+        ],
+        "c6EchoTriggerMoveIds": [
+          "ultimate_reshape_all_things"
+        ]
+      },
+      "combatBuffs": {
+        "corePassive": {
+          "scope": "inCombat",
+          "name": {
+            "zhCN": "核心被动：梦现＝源质重构"
+          },
+          "description": {
+            "zhCN": "核心被动：梦现＝源质重构。挽昼发动招式造成的伤害均为锐化伤害，以防御力作为倍率基础；每1%初始暴击伤害使初始暴击率提升0.35%；暴击率超过100%时基于溢出部分进行二次锐暴判定。进入接战、发动任意[强化特殊技]或[普通攻击：执旌·聚锋]获得[极昼]效果，暴击率提升22%/25%/28%/31%/34%/37%/40%，造成伤害无视目标11%/12.5%/14%/15.5%/17%/18.5%/20%防御力，持续20秒；艾尔妲与林德薇恩发动的[支援突击]造成的伤害提升20%。特定5个招式命中造成伤害的60%及全队[毁伤]实际伤害的40%积攒[烬痕]，[强化特殊技：燃灯·永昼之炬]与[终结技：「此愿，重塑万象」]命中时引爆全部[烬痕]触发[烬灭]直接扣除等量生命值。"
+          },
+          "effects": [
+            {
+              "id": "sunbringer-initial-crit-dmg-to-crit-rate",
+              "type": "derived",
+              "scope": "outOfCombat",
+              "stat": "critRate",
+              "mode": "flat",
+              "source": {
+                "kind": "outOfCombatStat",
+                "stat": "critDmg",
+                "unit": "storedPercent",
+                "label": {
+                  "zhCN": "局外暴击伤害"
+                }
+              },
+              "ratio": 35,
+              "target": {
+                "kind": "default"
+              },
+              "sourceLabel": {
+                "zhCN": "来源数值"
+              },
+              "defaultSourceValue": 0
+            },
+            {
+              "id": "sunbringer-polar-day-crit-rate",
+              "type": "fixed",
+              "stat": "critRate",
+              "value": 22,
+              "mode": "flat",
+              "valueSource": {
+                "kind": "corePassiveScaling",
+                "field": "critRatePct"
+              },
+              "target": {
+                "kind": "default"
+              },
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            },
+            {
+              "id": "sunbringer-polar-day-def-ignore",
+              "type": "fixed",
+              "stat": "enemyDefIgnore",
+              "value": 11,
+              "mode": "flat",
+              "valueSource": {
+                "kind": "corePassiveScaling",
+                "field": "enemyDefIgnorePct"
+              },
+              "target": {
+                "kind": "default"
+              },
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            },
+            {
+              "id": "sunbringer-support-assault-dmg",
+              "type": "fixed",
+              "stat": "dmgBonus",
+              "value": 20,
+              "mode": "flat",
+              "target": {
+                "kind": "skill",
+                "skillTargets": [
+                  {
+                    "kind": "specific",
+                    "agentSkillId": "sunbringer",
+                    "categoryId": "assist",
+                    "skillType": "assist",
+                    "moveId": "assist_undying_fervor"
+                  },
+                  {
+                    "kind": "specific",
+                    "agentSkillId": "sunbringer",
+                    "categoryId": "assist",
+                    "skillType": "assist",
+                    "moveId": "assist_devout_resolve"
+                  }
+                ]
+              },
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        "additionalAbility": {
+          "scope": "inCombat",
+          "name": {
+            "zhCN": "额外能力：领袖之证"
+          },
+          "description": {
+            "zhCN": "额外能力：领袖之证。队伍中存在[击破]、[防护]或其他[锋御]角色时触发：进入战斗或发动指定招式时，全队[锋御]代理人进入[众愿一心]状态，锐暴伤害提升25%，持续45秒。"
+          },
+          "effects": [
+            {
+              "id": "sunbringer-united-wish-laceration",
+              "type": "fixed",
+              "stat": "lacerationDmg",
+              "value": 25,
+              "mode": "flat",
+              "target": {
+                "kind": "default"
+              },
+              "durationSeconds": 45,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        "skillBuffs": [],
+        "cinemaBuffs": [
+          {
+            "cinemaLevel": 1,
+            "cinemaName": {
+              "zhCN": "隐世的虚狩"
+            },
+            "description": {
+              "zhCN": "挽昼进入战场时立即获得120点[愿火]，在勘域模式中此效果180秒内最多触发一次；\n敌人被击败时，挽昼回复80点[愿火]，该回复效果每60秒最多触发一次；\n挽昼的残痕积蓄效率提升10%，发动招式造成的伤害无视敌人15%的火属性伤害抗性。"
+            },
+            "scope": "inCombat",
+            "effects": [
+              {
+                "id": "sunbringer-c1-fire-res-ignore",
+                "type": "fixed",
+                "stat": "fireResIgnore",
+                "value": 15,
+                "mode": "flat",
+                "target": {
+                  "kind": "default"
+                },
+                "coverage": {
+                  "default": 1,
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.1
+                }
+              }
+            ],
+            "buffModifiers": []
+          },
+          {
+            "cinemaLevel": 4,
+            "cinemaName": {
+              "zhCN": "奉献者的虚像"
+            },
+            "description": {
+              "zhCN": "挽昼造成的伤害提升10%；\n进入战场时，挽昼立即获得1000点喧响值，在勘域模式中此效果180秒内最多触发一次；\n挽昼首次发动[普通攻击：执旌·聚锋]后，\n下次发动[强化特殊技：燃灯·永昼之炬]或[终结技：「此愿，重塑万象」]使目标积攒[烬痕]时，\n该招式的[烬痕]积攒量额外提升65%，\n在勘域模式中此效果改为此后每180秒可触发一次。"
+            },
+            "scope": "inCombat",
+            "effects": [
+              {
+                "id": "sunbringer-c4-dmg-bonus",
+                "type": "fixed",
+                "stat": "dmgBonus",
+                "value": 10,
+                "mode": "flat",
+                "target": {
+                  "kind": "default"
+                },
+                "coverage": {
+                  "default": 1,
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.1
+                }
+              }
+            ],
+            "buffModifiers": []
+          },
+          {
+            "cinemaLevel": 6,
+            "cinemaName": {
+              "zhCN": "破晓的希冀"
+            },
+            "description": {
+              "zhCN": "挽昼发动招式造成的伤害无视目标15%的防御力；\n进入战场时，挽昼获得1次额外的[整备]效果，在勘域模式中此效果改为每180秒可触发一次；\n挽昼发动[终结技：「此愿，重塑万象」]触发[烬灭]后，\n将快速衔接发动一次特殊的[强化特殊技：燃灯·永昼之炬]，无需消耗[旗令]：\n该次[强化特殊技：燃灯·永昼之炬]不造成实际伤害，但会直接为目标附加[烬痕]，\n附加量等同于此次[终结技：「此愿，重塑万象」]为目标积攒的[烬痕]量的80%，\n随后消除目标所有[烬痕]，触发一次[烬灭]；"
+            },
+            "scope": "inCombat",
+            "effects": [
+              {
+                "id": "sunbringer-c6-def-ignore",
+                "type": "fixed",
+                "stat": "enemyDefIgnore",
+                "value": 15,
+                "mode": "flat",
+                "target": {
+                  "kind": "default"
+                },
+                "coverage": {
+                  "default": 1,
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.1
+                }
+              }
+            ],
+            "buffModifiers": []
+          }
+        ],
+        "cinemaDescriptions": [
+          {
+            "cinemaLevel": 1,
+            "name": {
+              "zhCN": "隐世的虚狩"
+            },
+            "description": {
+              "zhCN": "挽昼进入战场时立即获得120点[愿火]，在勘域模式中此效果180秒内最多触发一次；\n敌人被击败时，挽昼回复80点[愿火]，该回复效果每60秒最多触发一次；\n挽昼的残痕积蓄效率提升10%，发动招式造成的伤害无视敌人15%的火属性伤害抗性。"
+            },
+            "modeled": true
+          },
+          {
+            "cinemaLevel": 2,
+            "name": {
+              "zhCN": "继承者的叛旗"
+            },
+            "description": {
+              "zhCN": "挽昼发动其他招式命中敌人造成锐化伤害时，\n也可使目标积攒[烬痕]，积攒量等同于该次实际伤害的30%；\n全队造成[毁伤]伤害和挽昼使敌人积攒[烬痕]时，[烬痕]积攒量额外提升35%；\n挽昼发动[普通攻击：执旌·聚锋]后，额外回复200点喧响值；\n挽昼的喧响值上限提升1000点。"
+            },
+            "modeled": true
+          },
+          {
+            "cinemaLevel": 3,
+            "name": {
+              "zhCN": "三分的期许"
+            },
+            "description": {
+              "zhCN": "[普通攻击]、[闪避]、[支援技]、[特殊技]、[连携技]技能等级+2"
+            },
+            "modeled": false
+          },
+          {
+            "cinemaLevel": 4,
+            "name": {
+              "zhCN": "奉献者的虚像"
+            },
+            "description": {
+              "zhCN": "挽昼造成的伤害提升10%；\n进入战场时，挽昼立即获得1000点喧响值，在勘域模式中此效果180秒内最多触发一次；\n挽昼首次发动[普通攻击：执旌·聚锋]后，\n下次发动[强化特殊技：燃灯·永昼之炬]或[终结技：「此愿，重塑万象」]使目标积攒[烬痕]时，\n该招式的[烬痕]积攒量额外提升65%，\n在勘域模式中此效果改为此后每180秒可触发一次。"
+            },
+            "modeled": true
+          },
+          {
+            "cinemaLevel": 5,
+            "name": {
+              "zhCN": "彼此的归处"
+            },
+            "description": {
+              "zhCN": "[普通攻击]、[闪避]、[支援技]、[特殊技]、[连携技]技能等级+2"
+            },
+            "modeled": false
+          },
+          {
+            "cinemaLevel": 6,
+            "name": {
+              "zhCN": "破晓的希冀"
+            },
+            "description": {
+              "zhCN": "挽昼发动招式造成的伤害无视目标15%的防御力；\n进入战场时，挽昼获得1次额外的[整备]效果，在勘域模式中此效果改为每180秒可触发一次；\n挽昼发动[终结技：「此愿，重塑万象」]触发[烬灭]后，\n将快速衔接发动一次特殊的[强化特殊技：燃灯·永昼之炬]，无需消耗[旗令]：\n该次[强化特殊技：燃灯·永昼之炬]不造成实际伤害，但会直接为目标附加[烬痕]，\n附加量等同于此次[终结技：「此愿，重塑万象」]为目标积攒的[烬痕]量的80%，\n随后消除目标所有[烬痕]，触发一次[烬灭]；"
+            },
+            "modeled": true
+          }
+        ]
+      },
+      "coreSkill": {
+        "name": {
+          "zhCN": "梦现＝源质重构"
+        },
+        "defaultLevel": "F",
+        "maxLevel": "F",
+        "levels": [
+          {
+            "level": "A",
+            "label": "强化A",
+            "stats": [
+              {
+                "stat": "critRate",
+                "value": 4.8,
+                "mode": "flat",
+                "target": "panel"
+              }
+            ],
+            "skillLevelBonuses": [
+              {
+                "skill": "corePassive",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "level": "B",
+            "label": "强化B",
+            "stats": [
+              {
+                "stat": "critRate",
+                "value": 4.8,
+                "mode": "flat",
+                "target": "panel"
+              }
+            ],
+            "skillLevelBonuses": [
+              {
+                "skill": "corePassive",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "level": "C",
+            "label": "强化C",
+            "stats": [
+              {
+                "stat": "critRate",
+                "value": 4.8,
+                "mode": "flat",
+                "target": "panel"
+              }
+            ],
+            "skillLevelBonuses": [
+              {
+                "skill": "corePassive",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "level": "D",
+            "label": "强化D",
+            "stats": [
+              {
+                "stat": "critRate",
+                "value": 4.8,
+                "mode": "flat",
+                "target": "panel"
+              }
+            ],
+            "skillLevelBonuses": [
+              {
+                "skill": "corePassive",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "level": "E",
+            "label": "强化E",
+            "stats": [
+              {
+                "stat": "critRate",
+                "value": 4.8,
+                "mode": "flat",
+                "target": "panel"
+              }
+            ],
+            "skillLevelBonuses": [
+              {
+                "skill": "corePassive",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "level": "F",
+            "label": "强化F",
+            "stats": [
+              {
+                "stat": "critRate",
+                "value": 4.8,
+                "mode": "flat",
+                "target": "panel"
+              }
+            ],
+            "skillLevelBonuses": [
+              {
+                "skill": "corePassive",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "corePassiveScaling": {
+          "name": {
+            "zhCN": "核心被动：梦现＝源质重构"
+          },
+          "levels": [
+            {
+              "level": 1,
+              "critRatePct": 22,
+              "enemyDefIgnorePct": 11
+            },
+            {
+              "level": 2,
+              "critRatePct": 25,
+              "enemyDefIgnorePct": 12.5
+            },
+            {
+              "level": 3,
+              "critRatePct": 28,
+              "enemyDefIgnorePct": 14
+            },
+            {
+              "level": 4,
+              "critRatePct": 31,
+              "enemyDefIgnorePct": 15.5
+            },
+            {
+              "level": 5,
+              "critRatePct": 34,
+              "enemyDefIgnorePct": 17
+            },
+            {
+              "level": 6,
+              "critRatePct": 37,
+              "enemyDefIgnorePct": 18.5
+            },
+            {
+              "level": 7,
+              "critRatePct": 40,
+              "enemyDefIgnorePct": 20
+            }
+          ],
+          "defaultLevelAtCoreSkill": "F"
+        },
+        "corePassiveMechanics": {
+          "sharpDamageUsesDefense": true,
+          "lacerationDamagePct": 150,
+          "initialCritDmgToCritRateRatio": 0.35,
+          "critRateCapPct": 200
+        },
+        "sources": [
+          "https://baike.mihoyo.com/zzz/wiki/content/2290/detail?mhy_presentation_style=fullscreen",
+          "https://static.nanoka.cc/zzz/3.4/zh/character/1601.json"
+        ],
+        "verification": {
+          "officialEntryPageId": 2290,
+          "officialEntryVersion": "1796356910",
+          "coreValues": "Initial/A..F Polar Day CRIT Rate: 22/25/28/31/34/37/40%; DEF Ignore: 11/12.5/14/15.5/17/18.5/20%; A..F nodes +4.8% CRIT Rate each."
+        }
+      },
+      "preferredDriveDiscs": {
+        "defaultSetIds": [
+          "monument_of_the_star"
+        ],
+        "defaultTwoPieceSetIds": [
+          "woodpecker_electro",
+          "inferno_metal"
+        ],
+        "mainStatLimits": {
+          "4": [
+            "critRate",
+            "critDmg",
+            "defPct"
+          ],
+          "5": [
+            "fireDmg",
+            "defPct",
+            "penRatio"
+          ],
+          "6": [
+            "defPct"
+          ]
+        }
+      },
+      "importantSubStats": [
+        "critRate",
+        "defPct",
+        "critDmg",
+        "penFlat"
+      ],
+      "importantPanelStats": [
+        "critRate",
+        "lacerationDmg",
+        "def"
+      ],
+      "skillGroups": [
+        {
+          "id": "thorn_cleave_string",
+          "name": {
+            "zhCN": "斩棘1至4段"
+          },
+          "defaultCount": 1,
+          "minCount": 0,
+          "step": 1,
+          "events": [
+            {
+              "id": "thorn-cleave-1",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_thorn_cleave",
+                "rowId": "hit_1"
+              }
+            },
+            {
+              "id": "thorn-cleave-2",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_thorn_cleave",
+                "rowId": "hit_2"
+              }
+            },
+            {
+              "id": "thorn-cleave-3",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_thorn_cleave",
+                "rowId": "hit_3"
+              }
+            },
+            {
+              "id": "thorn-cleave-4",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_thorn_cleave",
+                "rowId": "hit_4"
+              }
+            }
+          ]
+        },
+        {
+          "id": "banner_wield_string",
+          "name": {
+            "zhCN": "执旌1至4段"
+          },
+          "defaultCount": 1,
+          "minCount": 0,
+          "step": 1,
+          "events": [
+            {
+              "id": "banner-wield-1",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_banner_wield",
+                "rowId": "hit_1"
+              }
+            },
+            {
+              "id": "banner-wield-2",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_banner_wield",
+                "rowId": "hit_2"
+              }
+            },
+            {
+              "id": "banner-wield-3",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_banner_wield",
+                "rowId": "hit_3"
+              }
+            },
+            {
+              "id": "banner-wield-4",
+              "kind": "sharp",
+              "count": 1,
+              "stunned": true,
+              "critMode": "expected",
+              "skillRef": {
+                "agentSkillId": "sunbringer",
+                "categoryId": "basic",
+                "moveId": "basic_banner_wield",
+                "rowId": "hit_4"
+              }
+            }
+          ]
+        }
+      ],
+      "defaultCalculationConfig": {
+        "mode": "custom",
+        "cinemaLevel": 0,
+        "name": {
+          "zhCN": "0影失衡爆发循环"
+        },
+        "events": [
+          {
+            "id": "sunbringer_maim_hit",
+            "kind": "sharp",
+            "count": 3,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "basic",
+              "moveId": "basic_thorn_cleave",
+              "rowId": "maim_damage"
+            }
+          },
+          {
+            "id": "sunbringer_chain",
+            "kind": "sharp",
+            "count": 2,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "chain",
+              "moveId": "chain_build_myriad_dreams",
+              "rowId": "damage"
+            }
+          },
+          {
+            "id": "sunbringer_banner_gather",
+            "kind": "sharp",
+            "count": 1,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "basic",
+              "moveId": "basic_banner_gather_edge",
+              "rowId": "damage"
+            }
+          },
+          {
+            "id": "sunbringer_ex_endless_night",
+            "kind": "sharp",
+            "count": 1,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "special",
+              "moveId": "special_ex_incinerate_endless_night",
+              "rowId": "damage"
+            }
+          },
+          {
+            "id": "sunbringer_ex_eternal_torch",
+            "kind": "sharp",
+            "count": 1,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "special",
+              "moveId": "special_ex_lantern_eternal_torch",
+              "rowId": "damage"
+            }
+          },
+          {
+            "id": "sunbringer_ult_onward",
+            "kind": "sharp",
+            "count": 1,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "chain",
+              "moveId": "ultimate_onward_together",
+              "rowId": "damage"
+            }
+          },
+          {
+            "id": "sunbringer_ult_reshape",
+            "kind": "sharp",
+            "count": 1,
+            "stunned": true,
+            "critMode": "expected",
+            "skillRef": {
+              "agentSkillId": "sunbringer",
+              "categoryId": "chain",
+              "moveId": "ultimate_reshape_all_things",
+              "rowId": "damage"
+            }
+          }
+        ],
+        "selectedEventId": "sunbringer_ult_reshape"
+      },
+      "sources": [
+        "https://baike.mihoyo.com/zzz/wiki/content/2290/detail?mhy_presentation_style=fullscreen",
+        "https://static.nanoka.cc/zzz/3.4/zh/character/1601.json"
+      ],
+      "verification": {
+        "officialEntryPageId": 2290,
+        "officialEntryVersion": "1796356910",
+        "acquiredAt": "2026-12-06",
+        "level60Stats": "Wiki 2290 & Nanoka 1601 Lv60: HP 5736, ATK 626, DEF 441, CritRate 5%, CritDmg 50%, LacerationDmg 150%, Impact 93, AP 77, AM 78.",
+        "defaultObjective": "User selected 0-cinema single-stun burst rotation with no preset defaultTeammates.",
+        "unsupportedMechanics": [
+          "残痕层数积攒效率与能量/锐能/愿火/链齿/旗令/喧响资源循环时间线",
+          "烬痕斩杀直接击溃门槛及全队真实战斗时间轴",
+          "招式连点或自动格挡分支"
+        ]
+      },
+      "hidden": false
     }
   ]
 }

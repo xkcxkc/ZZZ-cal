@@ -11,7 +11,8 @@ import {
 } from "./skillMultiplierCandidates.js"
 import { isTurbulenceSettlement, isWindAgent, isLegacyTurbulenceEvent } from "./anomalySettlement.js"
 export { isTurbulenceSettlement } from "./anomalySettlement.js"
-import { expandCalculationConfigSkillGroups } from "./calculationSkillGroups.js"
+import { calculationSkillGroups, expandCalculationConfigSkillGroups } from "./calculationSkillGroups.js"
+import { compileEmberSettlementPlan, emberEffectiveDamageMultiplier, evaluateEmberSettlement } from "./emberSettlement.js"
 import { skillMultiplierTargetId, skillTagsForMove, skillTargetMatches, skillTypeForMove } from "./skillTargets.js"
 import {
     disorderBaseMultiplier,
@@ -2188,6 +2189,11 @@ function agentCombatBuffEntries(agent, coreSkillLevel, potentialLevel) {
     return [...fixedEntries, ...skillEntries, ...cinemaEntries]
 }
 
+function isAgentCorePassiveEnabled(agent, activeAgentBuffs) {
+    return !agent.combatBuffs?.corePassive
+        || activeAgentBuffs.some(entry => entry.id === `agent:${agent.id}.corePassive`)
+}
+
 function nameWithSource(teammateName, sourceLabel) {
     const name = {
         zhCN: [teammateName?.zhCN, sourceLabel?.zhCN].filter(Boolean).join("｜"),
@@ -3843,12 +3849,21 @@ function normalizeDamageRequest(input = {}, agent = {}, catalog = {}, options = 
     if (events.some(isLuminescenceSettlement) && events.length !== 1) {
         throw new Error("队伍异常评分必须作为单独事件使用，不能与实际伤害事件合计。")
     }
+    const emberPlan = compileEmberSettlementPlan({
+        rawEvents: input.events,
+        expandedEvents: events,
+        agent,
+        cinemaLevel: options.cinemaLevel ?? input.cinemaLevel ?? 0,
+        corePassiveEnabled: options.corePassiveEnabled !== false,
+        skillGroups: calculationSkillGroups(agent),
+    })
     const firstElement = events[0]?.damageElement ?? resolveDamageElement(agent)
     return {
         agentLevel: normalizeAgentLevel(expandedInput.agentLevel),
         target: normalizeDamageTarget(expandedInput, firstElement),
         selectedEventId: expandedInput.selectedEventId ?? events[0]?.id ?? null,
         events,
+        emberPlan,
     }
 }
 
@@ -6370,8 +6385,11 @@ function calculateDamageResult({ catalog, agent, panel, outOfCombatPanel = panel
             includeWhiteBox,
         })
     })
-    const selectedEvent = events.find(event => event.id === damageRequest.selectedEventId) ?? events[0] ?? null
-    const totalFinalDamage = events.reduce((total, event) => total + Number(event.finalDamage ?? 0), 0)
+    const emberPlan = damageRequest.emberPlan
+    const emberResult = emberPlan ? evaluateEmberSettlement({ emberPlan, eventResults: events, includeWhiteBox }) : null
+    const allEvents = emberResult?.events.length ? [...events, ...emberResult.events] : events
+    const selectedEvent = allEvents.find(event => event.id === damageRequest.selectedEventId) ?? allEvents[0] ?? null
+    const totalFinalDamage = allEvents.reduce((total, event) => total + Number(event.finalDamage ?? 0), 0)
 
     return {
         finalDamage: Number(selectedEvent?.finalDamage ?? 0),
@@ -6385,7 +6403,16 @@ function calculateDamageResult({ catalog, agent, panel, outOfCombatPanel = panel
         multipliers: selectedEvent?.multipliers ?? {},
         targetBreakdown: selectedEvent?.targetBreakdown ?? {},
         whiteBoxRows: selectedEvent?.whiteBoxRows ?? [],
-        events,
+        events: allEvents,
+        ...(emberResult ? {
+            emberSettlement: {
+                profileId: emberPlan.profileId,
+                totalDetonationDamage: emberResult.totalDetonationDamage,
+                unpaidDamage: emberResult.unpaidDamage,
+                c4Triggered: emberPlan.c4Triggered,
+                c6Triggered: emberPlan.c6Triggered,
+            },
+        } : {}),
         request: {
             agentLevel: damageRequest.agentLevel,
             target: damageRequest.target,
@@ -6551,13 +6578,14 @@ function calculateDirectDamageFinalValue(event, panel, bonusTotals, target) {
 function calculateDamageTotalFinalValue({ agent, panel, outOfCombatPanel = panel, bonusTotals, damageRequest }) {
     const target = damageRequest.target
     let total = 0
-    for (const event of damageRequest.events ?? []) {
+    for (const [eventIndex, event] of (damageRequest.events ?? []).entries()) {
+        let finalDamage
         if (event.kind === "direct") {
-            total += calculateDirectDamageFinalValue(event, panel, bonusTotals, target)
+            finalDamage = calculateDirectDamageFinalValue(event, panel, bonusTotals, target)
         } else if (event.kind === "sheer") {
-            total += calculateSheerDamageFinalValue(event, panel, bonusTotals, target, agent)
+            finalDamage = calculateSheerDamageFinalValue(event, panel, bonusTotals, target, agent)
         } else if (event.kind === "sharp") {
-            total += calculateSharpDamageEvent({
+            finalDamage = calculateSharpDamageEvent({
                 event,
                 panel,
                 outOfCombatPanel,
@@ -6567,8 +6595,9 @@ function calculateDamageTotalFinalValue({ agent, panel, outOfCombatPanel = panel
                 includeWhiteBox: false,
             }).finalDamage
         } else {
-            total += calculateAnomalyDamageFinalValue(event, panel, bonusTotals, target, damageRequest.agentLevel, outOfCombatPanel)
+            finalDamage = calculateAnomalyDamageFinalValue(event, panel, bonusTotals, target, damageRequest.agentLevel, outOfCombatPanel)
         }
+        total += finalDamage * emberEffectiveDamageMultiplier(damageRequest.emberPlan, eventIndex, event.count)
     }
     return total
 }
@@ -6628,11 +6657,16 @@ function compileDamageScoreTarget(damageRequest = {}, agent = {}) {
         isRuptureAgent: isRuptureAgent(agent),
         // Keep the stored parent event intact for the UI, while compiled score
         // kernels evaluate generated hit totals one constituent at a time.
-        events: (damageRequest.events ?? [])
-            .flatMap(event => event.kind === "sharp"
+        events: (damageRequest.events ?? []).flatMap((event, eventIndex) => {
+            const emberScale = emberEffectiveDamageMultiplier(damageRequest.emberPlan, eventIndex, event.count)
+            const components = event.kind === "sharp"
                 ? generatedSharpDamageComponentEvents(event)
-                : generatedDirectDamageComponentEvents(event))
-            .map(event => compileDamageScoreEvent(event)),
+                : generatedDirectDamageComponentEvents(event)
+            return components.map(component => compileDamageScoreEvent(emberScale === 1 ? component : {
+                ...component,
+                damageScale: Number(component.damageScale ?? 1) * emberScale,
+            }))
+        }),
     }
 }
 
@@ -8327,6 +8361,7 @@ export function buildMeta(catalog) {
         potentialVision: agent.potentialVision ?? null,
         anomalyReleaseProfiles: agent.anomalyReleaseProfiles ?? [],
         sharpProfile: agent.sharpProfile ?? null,
+        emberProfile: agent.emberProfile ?? null,
         combatBuffs: agent.combatBuffs ?? {},
         cinemaDescriptions: agent.cinemaDescriptions ?? [],
         preferredDriveDiscs: agent.preferredDriveDiscs ?? null,
@@ -8563,6 +8598,7 @@ export function createInCombatPanelCalculator(catalog, input) {
     const potentialLevel = normalizePotentialLevel(agent, input.potentialLevel)
     const activeAgentBuffs = agentCombatBuffEntries(agent, input.coreSkillLevel, potentialLevel)
         .filter(entry => activeBuffIds.has(entry.id))
+    const corePassiveEnabled = isAgentCorePassiveEnabled(agent, activeAgentBuffs)
     const currentWEngineRequirement = wEngineEffectData(wEngine)?.requirement?.specialty ?? wEngine.specialty
     const activeCurrentWEngineEntries = wEngineCombatBuffEntries(wEngine).filter(entry => activeBuffIds.has(entry.key))
     const appliedCurrentWEngineKeys = new Set(activeCurrentWEngineEntries.map(entry => entry.key))
@@ -8587,6 +8623,7 @@ export function createInCombatPanelCalculator(catalog, input) {
         coreSkillLevel: input.coreSkillLevel,
         cinemaLevel: input.cinemaLevel,
         potentialLevel,
+        corePassiveEnabled,
         buffModifiers: initialSkillBuffModifiers,
     })
     const compiledDamageTarget = compileDamageScoreTarget(normalizedDamageInput, agent)
@@ -8630,6 +8667,7 @@ export function createInCombatPanelCalculator(catalog, input) {
             if (DAMAGE_ELEMENTS.includes(damageElement)) {
                 panelStats.add(`${damageElement}Dmg`)
                 panelStats.add(`${damageElement}ResIgnore`)
+                panelStats.add("allResIgnore")
             }
 
             const usesAnomalyFormula = !["direct", "sheer", "sharp"].includes(event.kind)
@@ -10510,6 +10548,7 @@ export function createInCombatPanelCalculator(catalog, input) {
                     coreSkillLevel: input.coreSkillLevel,
                     cinemaLevel: input.cinemaLevel,
                     potentialLevel,
+                    corePassiveEnabled,
                     outOfCombatBaseAtk: outOfCombat.base?.atk,
                     buffModifiers: activeBuffModifiers,
                 },
@@ -10886,6 +10925,7 @@ export function calculateInCombatPanel(catalog, input) {
             coreSkillLevel: input.coreSkillLevel,
             cinemaLevel: input.cinemaLevel,
             potentialLevel,
+            corePassiveEnabled: isAgentCorePassiveEnabled(agent, activeAgentBuffs),
             outOfCombatBaseAtk: outOfCombat.base?.atk,
             buffModifiers: activeBuffModifiers,
         },

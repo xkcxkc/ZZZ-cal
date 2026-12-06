@@ -1632,10 +1632,13 @@ export const useBuildStore = defineStore("build", {
           ...this.skillLevels,
         },
       }, damageAgent, this.cinemaLevel, this.potentialLevel)
-      const expandedDamage = expandCalculationConfigSkillGroups(damage, damageAgent, {
-        strict: true,
-        potentialLevel: this.potentialLevel,
-      })
+      // Ember settlement needs the original skill-group order in the shared calculator.
+      const calculationDamage = damageAgent?.emberProfile
+        ? damage
+        : expandCalculationConfigSkillGroups(damage, damageAgent, {
+          strict: true,
+          potentialLevel: this.potentialLevel,
+        })
       const activeBuffIds = this.activeBuffIds(meta, catalog, driveDiscs)
       return {
         agentId: this.agentId,
@@ -1656,7 +1659,7 @@ export const useBuildStore = defineStore("build", {
           wEngineTeamModificationLevels: wEngineTeamModificationLevelsFromAddedBuffs(this.addedBuffs, meta),
         },
         damage: {
-          ...expandedDamage,
+          ...calculationDamage,
           target: clone(this.targetConfig),
         },
         label: `${nameOf(agent)} / ${nameOf(wEngine)}`,

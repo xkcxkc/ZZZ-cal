@@ -283,6 +283,12 @@ export function damageEventKindLabel(event: any): string {
   if (kind === "sharp") {
     return "锐化"
   }
+  if (kind === "emberDetonation") {
+    return "烬灭结算"
+  }
+  if (kind === "emberC6Echo") {
+    return "六影追加烬灭"
+  }
   if (kind === "anomaly") {
     return event?.settlementType === "disorder"
       ? "紊乱"
@@ -382,6 +388,9 @@ export function damageEventSubjectLabel(event: any, meta?: any, fallbackSkillCat
 export function damageEventTitle(event: any, meta?: any, fallbackSkillCatalog?: any): string {
   if (event?.settlementType === "luminescence") {
     return "队伍异常评分"
+  }
+  if (event?.kind === "emberDetonation" || event?.kind === "emberC6Echo") {
+    return damageEventSubjectLabel(event, meta, fallbackSkillCatalog)
   }
   return `${damageEventKindLabel(event)} · ${damageEventSubjectLabel(event, meta, fallbackSkillCatalog)} ×${event?.count ?? 1}`
 }

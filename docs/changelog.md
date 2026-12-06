@@ -4,6 +4,13 @@
 
 这里记录近期已经进入当前仓库的变化，采用“问题 / 变化 / 关键边界 / 验证”格式。详细公式和长期不变量分别维护在[建模说明](modeling.md)、[角色指南](character-authoring-guide.md)和[回归契约](regression-contract.md)；2026年5月至9月的完整历史位于[归档日志](archive/changelog-2026-05-to-2026-09.md)，2026年10月1日至13日的条目位于[10月归档](archive/changelog-2026-10.md)。提交进入仓库不等于生产已部署，发布状态以实际 CI/CD evidence 为准。
 
+## 2026-12-06 — 3.4 挽昼（1601）完整建模、烬痕/烬灭引擎与知更鸟/星韵流彩配套
+
+- 问题：仓库尚缺少 3.4 虚狩·锋御代理人「挽昼」（`sunbringer`）、专武「蜃炎梦火」（`zzz_wiki_2330`）、配套队友「知更鸟」（`robin`）与音擎「星韵流彩」（`zzz_wiki_2333`），尚未支持显示属性 `genesis_flare`（燎源）与专属【烬痕/烬灭】跨事件结算，且优化器依赖收集遗漏 `allResIgnore`。
+- 变化：新增 `genesis_flare`（燎源，火结算）与 `optimizerStatMetadata()` 的 `allResIgnore` 收集；新增纯结算模块 [core/emberSettlement.js](../core/emberSettlement.js) 并贯通普通计算、白盒明细、compiled/indexed/dense/fixedSet 与严格优化器（支持 C0/C2/C4 同区加算与 C6 80% 单次大招追加烬灭、重复技能组原始顺序保留、关闭核心被动停用）；完整录入挽昼 28 招式 71 行 1–16 级技能表、专武「蜃炎梦火」、队友条目与「知更鸟」「星韵流彩」，补齐头像缩略图与 Enka 上游 `9d65ef05` 映射；同步新增 `test:sunbringer-damage`、`test:ember-settlement` 并更新目录基线与文档。
+- 关键边界：C2（+35%）与 C4（+65%）叠加按同区加算（`×2.0`）处理；默认目标采用 0 影单次失衡爆发循环且不预设默认队友；不模拟残痕层数、愿火/链齿/旗令/锐能/喧响时间轴与斩杀线击溃。
+- 验证：`test:sunbringer-damage`、`test:sharp-damage`、`test:ember-settlement`、CI 四组全部本地核验通过（`test:deployment-timeouts` 与 `tests/production-tree-digests.test.js` 因 macOS 缺少 GNU `timeout` 与 GNU `stat -c` 单独跳过），`npm run build:webapp` 通过。
+
 ## 2026-12-02 — 3.4 新驱动盘支持与 Scanner 1.0.53 集成
 
 - 问题：3.4 版本新增两套驱动盘「星之碑」「赤翼夜曲」，计算器目录、Scanner 导入别名表、Enka 套装映射及扫描器清单尚停留在 1.0.52。

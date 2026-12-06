@@ -5330,6 +5330,297 @@
         "officialVersion": "1788411769",
         "modelingAssumptions": "毁伤触发由选中该 Buff 表示已满足；效果只对锋御（armorer）主控生效；克拉蕾自身的锐化、毁伤和抗性无视等效果不进入队友条目。"
       }
+    },
+    {
+      "id": "sunbringer",
+      "name": {
+        "zhCN": "挽昼"
+      },
+      "attribute": "genesis_flare",
+      "specialty": "armorer",
+      "images": {
+        "icon": "/assets/agents/sunbringer.png",
+        "source": "https://baike.mihoyo.com/zzz/wiki/content/2290/detail?mhy_presentation_style=fullscreen"
+      },
+      "buffs": [
+        {
+          "id": "sunbringer.additional.united_wish",
+          "source": {
+            "zhCN": "额外能力：领袖之证"
+          },
+          "description": {
+            "zhCN": "队伍中存在[击破]、[防护]或其他[锋御]角色时触发：进入战斗或挽昼发动指定招式时，全队[锋御]代理人进入[众愿一心]状态，锐暴伤害提升25%，持续45秒。选中本 Buff 表示触发条件已满足，仅对锋御角色生效。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "sunbringer_additional_united_wish_laceration",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "lacerationDmg",
+              "mode": "flat",
+              "value": 25,
+              "requirement": {
+                "specialty": "armorer"
+              },
+              "durationSeconds": 45,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        }
+      ],
+      "verification": {
+        "officialEntryId": "2290",
+        "officialVersion": "1796356910",
+        "modelingAssumptions": "仅全队锋御[众愿一心]锐暴伤害+25%进入队友条目；残痕/毁伤/烬痕资源联动留待角色自身机制。"
+      }
+    },
+    {
+      "id": "robin",
+      "name": {
+        "zhCN": "知更鸟"
+      },
+      "attribute": "ether",
+      "specialty": "defense",
+      "images": {
+        "icon": "/assets/agents/robin.png",
+        "source": "https://baike.mihoyo.com/zzz/wiki/content/2293/detail?mhy_presentation_style=fullscreen"
+      },
+      "buffs": [
+        {
+          "id": "robin.core.rousing_aria",
+          "source": {
+            "zhCN": "核心被动（F级）：复调共鸣"
+          },
+          "description": {
+            "zhCN": "全队角色每次获得[和鸣护盾]时进入[激昂咏叹]状态，造成的伤害提升20%，持续20秒。选中本 Buff 表示护盾触发条件已满足。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "robin_core_rousing_aria_dmg",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "dmgBonus",
+              "mode": "flat",
+              "value": 20,
+              "durationSeconds": 20,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        {
+          "id": "robin.special.guardian_aria",
+          "source": {
+            "zhCN": "特殊技（12级）：万籁与我同歌"
+          },
+          "description": {
+            "zhCN": "知更鸟处于[幕后协奏]状态期间全队获得[守护咏叹]，按12级特殊技计算，知更鸟初始最大生命值大于16000点时，每多1000点获得80点防御力，最高800点（26000点达到上限）。选中本 Buff 表示[幕后协奏]或残留窗口已满足。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "robin_special_guardian_aria_def_flat",
+              "type": "formula",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "defFlat",
+              "mode": "flat",
+              "source": {
+                "kind": "runtime",
+                "variable": "x",
+                "label": {
+                  "zhCN": "知更鸟初始最大生命值（特殊技12级）"
+                },
+                "defaultValue": 26000,
+                "min": 0,
+                "max": 40000
+              },
+              "formula": {
+                "expression": "clamp(floor(max(x - 16000, 0) / 1000) * 80, 0, 800)",
+                "valueUnit": "storedValue"
+              },
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        {
+          "id": "robin.core.accented_beat",
+          "source": {
+            "zhCN": "核心被动：重音节拍"
+          },
+          "description": {
+            "zhCN": "进入[幕后协奏]状态时若拥有[重音节拍]，消耗1点[重音节拍]使[守护咏叹]提供的防御力提升效果及其上限额外提升25%（12级上限由800点提升至1000点）。选中本 Buff 表示已消耗[重音节拍]。"
+          },
+          "scope": "inCombat",
+          "effects": [],
+          "buffModifiers": [
+            {
+              "id": "robin_core_accented_beat_def_amplify",
+              "operation": "multiplyResolvedValue",
+              "factor": 1.25,
+              "targetBuffIds": [
+                "robin.special.guardian_aria"
+              ],
+              "targetEffectIds": [
+                "robin_special_guardian_aria_def_flat"
+              ],
+              "label": {
+                "zhCN": "消耗[重音节拍]使[守护咏叹]防御力提升及其上限额外提升25%。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "robin.additional.accent_resonance",
+          "source": {
+            "zhCN": "额外能力：重音共振"
+          },
+          "description": {
+            "zhCN": "队伍中存在[锋御]或[击破]角色时触发：全队[击破]角色攻击力提升800点（60级）。选中本 Buff 表示触发条件已满足，仅对击破角色生效。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "robin_additional_accent_resonance_stun_atk",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "atkFlat",
+              "mode": "flat",
+              "value": 800,
+              "requirement": {
+                "specialty": "stun"
+              },
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        {
+          "id": "robin.cinema_1.melody_def_ignore",
+          "source": {
+            "zhCN": "影画一"
+          },
+          "description": {
+            "zhCN": "每次消耗[重音节拍]时，全队角色造成的伤害无视目标20%防御力，持续80秒。选中本 Buff 表示消耗条件已满足。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "robin_cinema_1_team_def_ignore",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "enemyDefIgnore",
+              "mode": "flat",
+              "value": 20,
+              "durationSeconds": 80,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        {
+          "id": "robin.cinema_2.followup_res_ignore",
+          "source": {
+            "zhCN": "影画二"
+          },
+          "description": {
+            "zhCN": "知更鸟发动[追加攻击]时，全队角色造成的伤害无视敌人15%全属性伤害抗性，持续20秒。选中本 Buff 表示追击触发条件已满足。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "robin_cinema_2_team_res_ignore",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "allResIgnore",
+              "mode": "flat",
+              "value": 15,
+              "durationSeconds": 20,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        },
+        {
+          "id": "robin.cinema_6.guardian_sharp_dmg",
+          "source": {
+            "zhCN": "影画六"
+          },
+          "description": {
+            "zhCN": "全队拥有[守护咏叹]效果的角色造成的锐化伤害提升15%。选中本 Buff 表示[守护咏叹]条件已满足。"
+          },
+          "scope": "inCombat",
+          "effects": [
+            {
+              "id": "robin_cinema_6_team_sharp_dmg",
+              "type": "fixed",
+              "target": {
+                "kind": "default"
+              },
+              "stat": "sharpDmgBonus",
+              "mode": "flat",
+              "value": 15,
+              "coverage": {
+                "default": 1,
+                "min": 0,
+                "max": 1,
+                "step": 0.1
+              }
+            }
+          ],
+          "buffModifiers": []
+        }
+      ],
+      "verification": {
+        "officialEntryId": "2293",
+        "officialVersion": "1796477556",
+        "modelingAssumptions": "守护咏叹按12级特殊技（每超出16000生命每1000点+80防御、上限800）建模，重音节拍通过 multiplyResolvedValue 1.25 放大至最高1000；激昂咏叹按F级核心被动20%增伤；终结技锐能回复与护盾数值保留说明不参与直接伤害计算。"
+      }
     }
   ],
   "fieldBuffs": [

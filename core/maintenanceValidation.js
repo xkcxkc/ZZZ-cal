@@ -1,5 +1,6 @@
 import { evaluateFormulaExpression, validateFormulaExpression } from "./formulaEvaluator.js"
 import { isDefaultCalculationCinemaLevel } from "./defaultCalculationConfig.js"
+import { EMBER_ID_LIST_FIELDS, EMBER_RATIO_DEFAULTS, isEmberProfileObject } from "./emberSettlement.js"
 import {
     SKILL_TAG_VALUES,
     SKILL_TYPE_LABELS,
@@ -206,7 +207,7 @@ export function fieldBuffPhaseName(phaseNo) {
     return fieldBuffPhaseOption(phaseNo)?.phaseName ?? null
 }
 
-const ATTRIBUTE_VALUES = new Set(["physical", "fire", "ice", "electric", "ether", "wind", "honed_edge", "frost", "xuanmo", "lumiflux"])
+const ATTRIBUTE_VALUES = new Set(["physical", "fire", "ice", "electric", "ether", "wind", "honed_edge", "frost", "xuanmo", "lumiflux", "genesis_flare"])
 const DAMAGE_ELEMENT_VALUES = new Set(["physical", "fire", "ice", "electric", "ether", "wind"])
 const DIRECT_DAMAGE_ELEMENT_VALUES = new Set([...DAMAGE_ELEMENT_VALUES, "lumiflux"])
 const OUT_OF_COMBAT_REQUIREMENT_STAT_VALUES = new Set([
@@ -2806,6 +2807,28 @@ function validateAgent(item, context) {
         }
     } else if (item?.specialty === "armorer") {
         add(errors, "sharpProfile", "锋御角色必须填写伤害档案。")
+    }
+    if (item?.emberProfile !== undefined) {
+        const profile = item.emberProfile
+        if (!isEmberProfileObject(profile)) {
+            add(errors, "emberProfile", "烬痕档案必须是对象。")
+        } else {
+            if (typeof profile.id !== "string") {
+                add(errors, "emberProfile.id", "必须是字符串。")
+            } else {
+                requireId(errors, profile, "emberProfile.id")
+            }
+            for (const key of Object.keys(EMBER_RATIO_DEFAULTS)) {
+                if (!Number.isFinite(profile[key]) || profile[key] < 0) {
+                    add(errors, `emberProfile.${key}`, "必须是非负数。")
+                }
+            }
+            for (const key of EMBER_ID_LIST_FIELDS) {
+                if (!Array.isArray(profile[key]) || !profile[key].every(id => typeof id === "string" && id.trim())) {
+                    add(errors, `emberProfile.${key}`, "必须是由非空字符串 ID 组成的数组。")
+                }
+            }
+        }
     }
 
     validateEffectSet(errors, item?.combatBuffs?.corePassive, "combatBuffs.corePassive", {
