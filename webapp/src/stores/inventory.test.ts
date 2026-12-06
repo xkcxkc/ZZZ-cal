@@ -204,6 +204,7 @@ describe("inventory store", () => {
     store.stopScan()
     store.closeScannerPanel()
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it.each(["uac_cancelled", "child_start_failed"] as const)(
@@ -1734,5 +1735,79 @@ describe("inventory store", () => {
     expect(store.scanStatus).toBe("complete")
     expect(store.scanSession.imported).toBe(true)
     expect(store.driveDiscs).toHaveLength(1)
+  })
+
+  it("launches the built-in Windows helper via local server API before protocol fallback", async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === "/api/local-scanner/status") {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            canAutoLaunch: true,
+            helperDownloadUrl: "/downloads/zzz-scanner/helper/1.3.1/ZZZ-Scanner-Helper.exe",
+          }),
+        } as Response
+      }
+      if (url === "/api/local-scanner/launch") {
+        return {
+          ok: true,
+          json: async () => ({ ok: true, launched: true, pid: 1024 }),
+        } as Response
+      }
+      return { ok: false } as Response
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const store = useInventoryStore()
+    scannerMockState.connectResults.push(new Error("helper down"))
+
+    await store.openScannerPanel()
+
+    const helper = scannerMockState.instances[0]
+    expect(fetchMock).toHaveBeenCalledWith("/api/local-scanner/status", { cache: "no-store" })
+    expect(fetchMock).toHaveBeenCalledWith("/api/local-scanner/launch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    })
+    expect(helper.launchCalls).toBe(0)
+    expect(store.scanHelperDownloadUrl).toBe("/downloads/zzz-scanner/helper/1.3.1/ZZZ-Scanner-Helper.exe")
+    expect(store.scanStatus).toBe("waiting-helper")
+    expect(store.scanMessage).toContain("内置扫描助手")
+
+    scannerMockState.connectResults.push({ version: "1.3.1", protocolVersion: 4 })
+    await vi.advanceTimersByTimeAsync(3000)
+
+    expect(store.scanStatus).toBe("ready")
+  })
+
+  it("uses local helper download URL and protocol fallback when host cannot auto-launch", async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === "/api/local-scanner/status") {
+        return {
+          ok: true,
+          json: async () => ({
+            ok: true,
+            canAutoLaunch: false,
+            helperDownloadUrl: "/downloads/zzz-scanner/helper/1.3.1/ZZZ-Scanner-Helper.exe",
+          }),
+        } as Response
+      }
+      return { ok: false } as Response
+    })
+    vi.stubGlobal("fetch", fetchMock)
+
+    const store = useInventoryStore()
+    scannerMockState.connectResults.push(new Error("helper down"))
+
+    await store.openScannerPanel()
+
+    const helper = scannerMockState.instances[0]
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(helper.launchCalls).toBe(1)
+    expect(store.scanHelperDownloadUrl).toBe("/downloads/zzz-scanner/helper/1.3.1/ZZZ-Scanner-Helper.exe")
+    expect(store.scanStatus).toBe("waiting-helper")
   })
 })

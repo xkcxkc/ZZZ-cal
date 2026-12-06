@@ -4,6 +4,13 @@
 
 这里记录近期已经进入当前仓库的变化，采用“问题 / 变化 / 关键边界 / 验证”格式。详细公式和长期不变量分别维护在[建模说明](modeling.md)、[角色指南](character-authoring-guide.md)和[回归契约](regression-contract.md)；2026年5月至9月的完整历史位于[归档日志](archive/changelog-2026-05-to-2026-09.md)，2026年10月1日至13日的条目位于[10月归档](archive/changelog-2026-10.md)。提交进入仓库不等于生产已部署，发布状态以实际 CI/CD evidence 为准。
 
+## 2026-12-06 — 内置扫描器源码与本地受控下载/启动支持（A + B）
+
+- 问题：仓库此前只包含扫描器桥接协议和清单，不包含 `ZZZ-Scanner.Next` 源码，且前端下载链接指向作者远端域名，无法由本地 `backend/server.js` 直接托管和自动拉起本机扫描助手。
+- 变化：在 `scanner/` 完整收录固定提交 `ff1fa5e69ad1b5b34217386d42afee559c24ac04`（tag `scanner-1.0.53`，MIT 许可）的 `ZZZ-Scanner.Next` 源码及 [scanner/UPSTREAM.md](../scanner/UPSTREAM.md)；新增 [backend/localScanner.js](../backend/localScanner.js) 与 [scripts/setup-scanner.js](../scripts/setup-scanner.js)（`npm run scanner:setup` / `scanner:status`），按 `config/*-manifest.json` 校验 SHA-256 并写入被忽略的 `downloads/zzz-scanner/` 与本地优先清单；在 [backend/server.js](../backend/server.js) 新增受非生产+同源+回环限制的 `GET /api/local-scanner/status`、`POST /api/local-scanner/launch` 与 `/downloads/zzz-scanner/*manifest.json` 回退；前端 [inventory.ts](../webapp/src/stores/inventory.ts) 连接失败时优先尝试本地后端拉起并自动切换本地下载链接；新增 `tests/local-scanner.test.js`（接入 `npm test` 与 `integration` CI 组）和 `inventory.test.ts` 用例。
+- 关键边界：扫描本体依赖 Windows DXGI 截屏与 PP-OCRv5（ONNX Runtime），仅能在 Windows 上实际运行扫描；`config/*-manifest.json` 与 `downloads/` 的忽略/校验约束保持不变；macOS 下仅完成非 Win32、mock `spawn`、本地下载与服务端集成验证，未在真实 Windows 宿主机实扫游戏。
+- 验证：本地运行 `node scripts/ci-test-groups.js --check`（69 项脚本）、`test:repository-integrity`（207 项资源）、`test:browser-compatibility`、`test:scanner-bridge`、`test:local-scanner`、`test:server-production`、`test:webapp`（80 个文件 / 1053 项用例）、`build:webapp`（185 张缩略图、`vue-tsc --noEmit`、`vite build`）与 `npm run scanner:status` 检查均通过；未在真实 Windows 宿主机实扫游戏，不代表生产验收。
+
 ## 2026-12-06 — 3.4 挽昼（1601）完整建模、烬痕/烬灭引擎与知更鸟/星韵流彩配套
 
 - 问题：仓库尚缺少 3.4 虚狩·锋御代理人「挽昼」（`sunbringer`）、专武「蜃炎梦火」（`zzz_wiki_2330`）、配套队友「知更鸟」（`robin`）与音擎「星韵流彩」（`zzz_wiki_2333`），尚未支持显示属性 `genesis_flare`（燎源）与专属【烬痕/烬灭】跨事件结算，且优化器依赖收集遗漏 `allResIgnore`。

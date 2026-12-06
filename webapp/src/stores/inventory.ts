@@ -1615,6 +1615,39 @@ export const useInventoryStore = defineStore("inventory", {
         this.scanFailure = null
       }
     },
+    async tryLaunchLocalServerHelper(): Promise<{ launched: boolean; helperDownloadUrl: string | null }> {
+      if (typeof fetch !== "function") {
+        return { launched: false, helperDownloadUrl: null }
+      }
+      try {
+        const statusResponse = await fetch("/api/local-scanner/status", { cache: "no-store" })
+        if (!statusResponse.ok) {
+          return { launched: false, helperDownloadUrl: null }
+        }
+        const status = await statusResponse.json().catch(() => null)
+        const helperDownloadUrl = typeof status?.helperDownloadUrl === "string" && status.helperDownloadUrl
+          ? status.helperDownloadUrl
+          : null
+        if (status?.canAutoLaunch !== true) {
+          return { launched: false, helperDownloadUrl }
+        }
+        const launchResponse = await fetch("/api/local-scanner/launch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        })
+        if (!launchResponse.ok) {
+          return { launched: false, helperDownloadUrl }
+        }
+        const launchPayload = await launchResponse.json().catch(() => null)
+        return {
+          launched: launchPayload?.launched === true,
+          helperDownloadUrl,
+        }
+      } catch {
+        return { launched: false, helperDownloadUrl: null }
+      }
+    },
     async connectScanner() {
       const activeScanner = this.ensureScannerBridge()
       const actionNonce = this.scanActionNonce
@@ -1639,23 +1672,44 @@ export const useInventoryStore = defineStore("inventory", {
         if (this.applyTerminalScannerConnectionError(error)) {
           return
         }
-        activeScanner.launchHelper()
+        const localLaunch = await this.tryLaunchLocalServerHelper()
+        if (scanner !== activeScanner || actionNonce !== this.scanActionNonce) return
+        if (localLaunch.helperDownloadUrl) {
+          this.scanHelperDownloadUrl = localLaunch.helperDownloadUrl
+          this.scanHelperMirrorDownloadUrl = HELPER_DOWNLOAD_URL
+        }
+        if (!localLaunch.launched) {
+          activeScanner.launchHelper()
+        }
         this.scanStatus = "waiting-helper"
         this.scanErrorContext = "helper-missing"
         this.scanFailure = null
-        this.scanMessage = "未检测到扫描助手。请下载并运行 Helper；如果已安装，浏览器会尝试自动唤起。"
+        this.scanMessage = localLaunch.launched
+          ? "已通过本地服务启动内置扫描助手，正在等待连接..."
+          : "未检测到扫描助手。请下载并运行 Helper；如果已安装，浏览器会尝试自动唤起。"
         this.startScannerPolling({ launchDeadline: true })
       }
     },
-    launchScannerHelper() {
+    async launchScannerHelper() {
       const activeScanner = this.ensureScannerBridge()
+      const actionNonce = this.scanActionNonce
       this.bindScannerEvents()
-      activeScanner.launchHelper()
+      const localLaunch = await this.tryLaunchLocalServerHelper()
+      if (scanner !== activeScanner || actionNonce !== this.scanActionNonce) return
+      if (localLaunch.helperDownloadUrl) {
+        this.scanHelperDownloadUrl = localLaunch.helperDownloadUrl
+        this.scanHelperMirrorDownloadUrl = HELPER_DOWNLOAD_URL
+      }
+      if (!localLaunch.launched) {
+        activeScanner.launchHelper()
+      }
       this.scanConnected = false
       this.scanStatus = "waiting-helper"
       this.scanErrorContext = "helper-missing"
       this.scanFailure = null
-      this.scanMessage = "已请求打开扫描助手，正在等待连接..."
+      this.scanMessage = localLaunch.launched
+        ? "已通过本地服务启动内置扫描助手，正在等待连接..."
+        : "已请求打开扫描助手，正在等待连接..."
       this.startScannerPolling({ launchDeadline: true })
     },
     selectedScanRarities() {

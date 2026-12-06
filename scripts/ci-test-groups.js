@@ -77,6 +77,7 @@ export const CI_TEST_GROUPS = Object.freeze({
         "test:drive-disc-exclusions",
         "test:drive-disc-reservation-api",
         "test:scanner-bridge",
+        "test:local-scanner",
         "test:accounts",
         "test:production-deploy-manager",
         "test:enka-proxy",

@@ -69,6 +69,8 @@ Scanner 1.0.53 基于 1.0.52 新增 3.4 驱动盘（星之碑、赤翼夜曲）O
 
 历史用户反馈在 1920×1080 下成功扫描 512 件；这不是真实游戏验收，也不代表已覆盖所有分辨率。扫描器版本与集成边界见[README 的扫描器集成](../README.zh-CN.md#扫描器集成)。
 
+本仓库 `scanner/` 目录同步收录了固定于 `scanner-1.0.53` 的 `ZZZ-Scanner.Next` 源码快照（MIT 许可，见 [scanner/UPSTREAM.md](../scanner/UPSTREAM.md)），便于后续版本更新 `scanner/Data/drive_discs.json` 并自行编译。本地开发运行 `npm run scanner:setup` 可按 `config/*-manifest.json` 校验下载 Helper 与扫描包到被忽略的 `downloads/zzz-scanner/`；非生产模式下 `backend/server.js` 提供 `GET /api/local-scanner/status`、`POST /api/local-scanner/launch` 与本地优先清单路由，在 Windows 本机可由后端直接拉起内置 Helper（不再仅依赖外部下载页与协议唤起）。
+
 ## 验证入口
 
 - `webapp/src/stores/reliability.test.ts`：账号操作防重复、任务重置后的回调隔离，以及坏库存、构筑和优化 JSON 保留原始内容并阻止相关保存。

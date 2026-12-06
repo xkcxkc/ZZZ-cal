@@ -63,6 +63,14 @@ import { migrateLegacyBloodMarrowWEngine } from "../core/effectFormula.js"
 import { disorderElapsedStepSeconds, normalizeElapsedSeconds, turbulenceElapsedStepSeconds } from "../core/damageEventMultipliers.js"
 import { isReleaseSettlement, normalizeAnomalySourceSnapshot } from "../core/anomalyRelease.js"
 import { isLuminescenceSettlement } from "../core/luminescence.js"
+import {
+    buildLocalFirstHelperManifest,
+    buildLocalFirstScannerManifest,
+    inspectLocalScannerState,
+    launchLocalHelper,
+    loadScannerManifests,
+    LocalScannerError,
+} from "./localScanner.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, "..")
@@ -498,6 +506,11 @@ async function readBody(req, maxBytes = Number.POSITIVE_INFINITY) {
 
 function requestClientIp(req) {
     return String(req.headers["x-real-ip"] ?? req.socket.remoteAddress ?? "unknown").trim()
+}
+
+function isLoopbackClientIp(ip) {
+    const normalized = String(ip ?? "").trim().replace(/^::ffff:/i, "")
+    return isLoopbackHostname(normalized)
 }
 
 function isSameOriginRequest(req) {
@@ -2436,7 +2449,24 @@ async function serveStatic(res, pathname) {
     sendText(res, 404, "Not Found", "text/plain; charset=utf-8")
 }
 
-async function serveDownload(res, pathname) {
+async function serveDownload(res, pathname, req) {
+    if (nodeEnv !== "production") {
+        if (pathname === "/downloads/zzz-scanner/manifest.json") {
+            const { scannerManifest } = await loadScannerManifests(rootDir)
+            sendJson(res, 200, buildLocalFirstScannerManifest(scannerManifest))
+            return
+        }
+        if (pathname === "/downloads/zzz-scanner/helper-manifest.json") {
+            const { helperManifest } = await loadScannerManifests(rootDir)
+            const expectedProtocol = String(req?.headers?.["x-forwarded-proto"] ?? (req?.socket?.encrypted ? "https" : "http"))
+                .split(",")[0]
+                .trim()
+                .toLowerCase()
+            const requestHost = String(req?.headers?.host ?? `localhost:${port}`).trim()
+            sendJson(res, 200, buildLocalFirstHelperManifest(helperManifest, `${expectedProtocol}://${requestHost}`))
+            return
+        }
+    }
     const fileName = pathname.replace(/^\/downloads\//, "")
     for (const root of [path.join(pagesDir, "downloads"), downloadsDir]) {
         const absPath = path.resolve(root, fileName)
@@ -2451,11 +2481,14 @@ async function serveDownload(res, pathname) {
         if (!stat.isFile()) {
             continue
         }
-        await streamFileResponse(res, absPath, {
+        const headers = {
             "Content-Type": contentType(absPath),
-            "Content-Disposition": `attachment; filename="${encodeURIComponent(path.basename(absPath))}"`,
             "Content-Length": stat.size,
-        })
+        }
+        if (path.extname(absPath).toLowerCase() !== ".json") {
+            headers["Content-Disposition"] = `attachment; filename="${encodeURIComponent(path.basename(absPath))}"`
+        }
+        await streamFileResponse(res, absPath, headers)
         return
     }
     sendText(res, 404, "Not Found", "text/plain; charset=utf-8")
@@ -2619,6 +2652,51 @@ async function routeApi(req, res, pathname, searchParams) {
             driveDiscReservationsUiEnabled,
             driveDiscExclusionsUiEnabled,
         })
+        return
+    }
+
+    if (req.method === "GET" && pathname === "/api/local-scanner/status") {
+        if (nodeEnv === "production") {
+            sendJson(res, 403, { ok: false, error: "Local scanner management is disabled in production." })
+            return
+        }
+        const state = await inspectLocalScannerState(rootDir, { downloadsDir })
+        sendJson(res, 200, state)
+        return
+    }
+
+    if (req.method === "POST" && pathname === "/api/local-scanner/launch") {
+        if (nodeEnv === "production") {
+            sendJson(res, 403, { ok: false, error: "Local scanner management is disabled in production." })
+            return
+        }
+        if (!isSameOriginRequest(req)) {
+            sendJson(res, 403, { ok: false, error: "Same-origin request required." })
+            return
+        }
+        if (!isLoopbackClientIp(requestClientIp(req))) {
+            sendJson(res, 403, { ok: false, error: "Loopback client required." })
+            return
+        }
+        try {
+            const launched = await launchLocalHelper({
+                rootDir,
+                downloadsDir,
+                baseOrigin: String(req.headers.origin),
+                allowUnverified: envFlag("ZZZ_LOCAL_HELPER_ALLOW_UNVERIFIED") === true,
+            })
+            sendJson(res, 200, launched)
+        } catch (error) {
+            if (error instanceof LocalScannerError) {
+                sendJson(res, error.status, {
+                    ok: false,
+                    code: error.code,
+                    error: error.message,
+                })
+                return
+            }
+            throw error
+        }
         return
     }
 
@@ -3370,7 +3448,7 @@ const server = createServer(async (req, res) => {
         }
 
         if (pathname.startsWith("/downloads/")) {
-            await serveDownload(res, pathname)
+            await serveDownload(res, pathname, req)
             return
         }
 
