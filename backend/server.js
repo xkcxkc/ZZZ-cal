@@ -19,7 +19,7 @@ import { createEnkaProxy, EnkaProxyError } from "./enkaProxy.js"
 import { loadEnkaMappingSnapshot } from "./enkaMapping.js"
 import { parseEnkaShowcase } from "../core/enka-import/parse-enka.js"
 import { mapShowcaseToCatalog } from "../core/enka-import/entity-mapping.js"
-import { analyzeDriveDiscStatDiffs, analyzeDriveDiscStatGains, analyzeDriveDiscSubstats } from "../core/driveDiscAnalysis-core.js"
+import { analyzeAgentBuildReference, analyzeDriveDiscStatDiffs, analyzeDriveDiscStatGains, analyzeDriveDiscSubstats, analyzeDriveDiscUpgradePotential } from "../core/driveDiscAnalysis-core.js"
 import { OptimizerCancelledError, optimizeDriveDiscs, optimizeDriveDiscsAsync, previewDriveDiscOptimization } from "./driveDiscOptimizer.js"
 import {
     accountSummary,
@@ -3037,6 +3037,42 @@ async function routeApi(req, res, pathname, searchParams) {
             const body = await readBody(req)
             const input = JSON.parse(body || "{}")
             const result = analyzeDriveDiscStatGains(catalog, input)
+            sendJson(res, 200, {
+                ok: true,
+                data: result,
+            })
+        } catch (error) {
+            sendJson(res, 400, {
+                ok: false,
+                error: error instanceof Error ? error.message : String(error),
+            })
+        }
+        return
+    }
+
+    if (req.method === "POST" && pathname === "/api/analysis/drive-disc-upgrade-potential") {
+        try {
+            const body = await readBody(req)
+            const input = JSON.parse(body || "{}")
+            const result = analyzeDriveDiscUpgradePotential(catalog, input)
+            sendJson(res, 200, {
+                ok: true,
+                data: result,
+            })
+        } catch (error) {
+            sendJson(res, 400, {
+                ok: false,
+                error: error instanceof Error ? error.message : String(error),
+            })
+        }
+        return
+    }
+
+    if (req.method === "POST" && pathname === "/api/analysis/agent-build-reference") {
+        try {
+            const body = await readBody(req)
+            const input = JSON.parse(body || "{}")
+            const result = analyzeAgentBuildReference(catalog, input)
             sendJson(res, 200, {
                 ok: true,
                 data: result,

@@ -142,7 +142,13 @@ const showCalculationConfig = ref(false)
 const showAllDamageEvents = ref(false)
 const showOptimizerConfig = ref(false)
 const showDriveDiscAnalysis = ref(false)
+const driveDiscAnalysisInitialView = ref<"diff" | "substats" | "gains" | "upgrade" | "reference">("diff")
 const showFourPieceSetModal = ref(false)
+
+function openDriveDiscAnalysis(view: "diff" | "substats" | "gains" | "upgrade" | "reference" = "diff") {
+  driveDiscAnalysisInitialView.value = view
+  showDriveDiscAnalysis.value = true
+}
 const showTwoPieceSetModal = ref(false)
 const showManualDiscPicker = ref(false)
 const showSaveLoadoutModal = ref(false)
@@ -1816,9 +1822,16 @@ function formatPercentValue(value: any) {
               <template #icon><Save :size="16" /></template>
               存为套装
             </NButton>
-            <NButton type="primary" size="small" data-testid="open-drive-disc-analysis" :disabled="!selectedDriveDiscs.length" @click="showDriveDiscAnalysis = true">
+            <NButton type="primary" size="small" data-testid="open-drive-disc-analysis" :disabled="!selectedDriveDiscs.length" @click="openDriveDiscAnalysis('diff')">
               <template #icon><LineChart :size="16" /></template>
               词条分析
+            </NButton>
+            <NButton size="small" data-testid="open-drive-disc-upgrade" :disabled="!selectedDriveDiscs.length" @click="openDriveDiscAnalysis('upgrade')">
+              <template #icon><Sparkles :size="16" /></template>
+              提升推荐
+            </NButton>
+            <NButton size="small" data-testid="open-drive-disc-reference" :disabled="!selectedDriveDiscs.length" @click="openDriveDiscAnalysis('reference')">
+              毕业参考
             </NButton>
           </div>
 
@@ -2244,6 +2257,7 @@ function formatPercentValue(value: any) {
     :catalog="catalogStore.catalog"
     :meta="catalogStore.meta"
     :input="driveDiscAnalysisInput"
+    :initial-view="driveDiscAnalysisInitialView"
   />
 </template>
 

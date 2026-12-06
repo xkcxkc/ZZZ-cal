@@ -1,4 +1,12 @@
 import { createInCombatPanelCalculator } from "./calculator-core.js"
+export {
+    DRIVE_DISC_DROP_MODEL,
+    analyzeDriveDiscUpgradePotential,
+} from "./driveDiscUpgradePotential-core.js"
+export {
+    TEAMMATE_THRESHOLD_REFERENCES,
+    analyzeAgentBuildReference,
+} from "./agentBuildReference-core.js"
 
 const DEFAULT_MAX_GAIN_ROLLS = 10
 const MAIN_STAT_SLOTS = [4, 5, 6]

@@ -217,6 +217,8 @@ try {
         "/api/analysis/drive-disc-substats",
         "/api/analysis/drive-disc-stat-diffs",
         "/api/analysis/drive-disc-stat-gains",
+        "/api/analysis/drive-disc-upgrade-potential",
+        "/api/analysis/agent-build-reference",
         "/api/optimize/drive-discs/preview",
         "/api/optimize/drive-discs/jobs",
     ]) {
